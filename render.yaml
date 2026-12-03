@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: novatasks-api
+    runtime: docker
+    plan: free
+    branch: main
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: APP_VERSION
+        value: "1.0.0"

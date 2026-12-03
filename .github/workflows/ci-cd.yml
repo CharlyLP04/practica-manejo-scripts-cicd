@@ -1,0 +1,87 @@
+name: CI/CD Pipeline - Liberación y Despliegue Continuo
+
+on:
+  push:
+    branches: [ "main", "develop" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "20"
+  APP_NAME: "novatasks-api"
+
+jobs:
+  # ============================================================================
+  # ETAPA 1: Generación del entorno de liberación
+  # ============================================================================
+  release-environment:
+    name: 1. Generar entorno de liberación
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código fuente
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Dar permisos de ejecución a los scripts
+        run: chmod +x scripts/*.sh
+
+      - name: Ejecutar script de generación del entorno de liberación
+        env:
+          RELEASE_TAG: ${{ github.sha }}
+          USE_DOCKER: "true"
+        run: ./scripts/setup-release-env.sh
+
+  # ============================================================================
+  # ETAPA 2: Pruebas en el entorno de liberación
+  # ============================================================================
+  release-tests:
+    name: 2. Pruebas en entorno de liberación
+    runs-on: ubuntu-latest
+    needs: release-environment
+    steps:
+      - name: Descargar código fuente
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Dar permisos de ejecución a los scripts
+        run: chmod +x scripts/*.sh
+
+      - name: Ejecutar script de pruebas en entorno de liberación
+        run: ./scripts/run-release-tests.sh
+
+  # ============================================================================
+  # ETAPA 3: Despliegue continuo a producción (solo rama main)
+  # ============================================================================
+  deploy-production:
+    name: 3. Despliegue continuo a producción
+    runs-on: ubuntu-latest
+    needs: release-tests
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment:
+      name: production
+    steps:
+      - name: Descargar código fuente
+        uses: actions/checkout@v4
+
+      - name: Dar permisos de ejecución a los scripts
+        run: chmod +x scripts/*.sh
+
+      - name: Ejecutar script de despliegue continuo
+        env:
+          DEPLOY_TARGET: ${{ vars.DEPLOY_TARGET || 'render' }}
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          PRODUCTION_HEALTH_URL: ${{ secrets.PRODUCTION_HEALTH_URL }}
+        run: ./scripts/deploy.sh

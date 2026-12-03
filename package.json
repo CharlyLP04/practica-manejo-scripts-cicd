@@ -1,0 +1,22 @@
+{
+  "name": "novatasks-api",
+  "version": "1.0.0",
+  "description": "Caso de estudio: API REST de gestión de tareas con pipeline de liberación y despliegue continuo (CI/CD)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/app.test.js",
+    "lint": "node --check src/app.js && node --check src/server.js && node --check tests/app.test.js"
+  },
+  "keywords": [
+    "cicd",
+    "devops",
+    "github-actions",
+    "docker",
+    "nodejs"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
