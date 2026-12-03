@@ -1,9 +1,12 @@
 # Práctica: Manejo de Scripts — Liberación y Despliegue Continuo (CI/CD)
 
+**Alumno:** Carlos Olaya Gutiérrez  
+**Grupo:** 10° A  
+**Matrícula:** 3523110786  
 **Materia / Actividad:** Manejo de Scripts  
 **Docente:** Julieta E. H. Guzmán  
 **Caso de Estudio:** NovaTasks API (Servicio REST de Gestión de Tareas y Pedidos para PyMEs)  
-**Repositorio:** `practica-manejo-scripts-cicd`
+**Repositorio:** `https://github.com/CharlyLP04/practica-manejo-scripts-cicd`
 
 ---
 
